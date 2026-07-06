@@ -21,7 +21,7 @@
   `activation-design.md`가 단일 소스다.
 - 이벤트를 SDK에 심고 도착을 확인하는 코드/절차는 `sdk-recipes.md`(앱)·`web-sdk-recipes.md`(웹).
 - 용어(퍼널·리텐션·CVR·activation 등) 정의는 `glossary.md`.
-- 표본이 몇 건 이상이어야 비율을 믿어도 되는가(30~50건 룰)는 `budget-math.md`. 이 문서는
+- 표본이 몇 건 이상이어야 비율을 믿어도 되는가(최소 표본 룰)는 `budget-math.md` 2절이 단일 소스다. 이 문서는
   그 수치를 **재서술하지 않고 참조만** 한다(3-3절).
 - 광고 쪽 전환·캠페인 세팅은 콘솔 가이드 3종(`android-google-ads.md`·`ios-meta.md`·`web-google-ads.md`).
 - 스키마 필드명·값은 `state-schema.md`.
