@@ -18,7 +18,7 @@ tools: Read, Grep, Glob, Bash, WebFetch
    - **[app]** `spend_krw`, `installs`, `cpi_usd`, `activations`, `activation_rate`
    - **[web]** `spend_krw`, `clicks`, `cpc_usd`, `sessions`, `activations`, `cvr`
    - 읽을 수 없거나 입력에 없는 값은 **추측하지 말고 `missing`**으로 표기하고, 어떤 화면(콘솔의 어느 리포트)의 어떤 숫자가 필요한지 명시한다.
-3. **판단한다.** `daily-ops.md`의 룰 순서대로 본다: 3절 이상 신호 점검 → (D4일 때만) 2절 D4 분기 → `budget-math.md` 4절 예산 재보정. D4 분기는 직전 3일(D1~D3) activation **합계 ≥ 30**(일평균 10)이 경계이며, 미달이면 2-B의 판정 트리(①트래킹 → ②제품 → ③광고 → ④표본)로 원인을 위에서부터 하나 배제한다.
+3. **판단한다.** `daily-ops.md`의 룰 순서대로 본다: 3절 이상 신호 점검 → (D4일 때만) 2절 D4 분기 → `budget-math.md` 4절 예산 재보정. D4 분기는 직전 3일(D1~D3) activation **합계 ≥ 30**(일평균 10)이 기본 경계이되, 정확한 임계값은 `challenge.yaml`의 `campaign.d4_rule`을 따른다. 미달이면 2-B의 판정 트리(①트래킹 → ②제품 → ③광고 → ④표본)로 원인을 위에서부터 하나 배제한다.
 4. **아래 형식으로만 반환한다** (다른 산문 금지):
 
 ```yaml
