@@ -13,7 +13,8 @@ Mixpanel 또는 Amplitude를 병행한다. 모바일은 `sdk-recipes.md`.
 - GA4↔Google Ads 연결, activation을 **키 이벤트로 표시하고 전환으로 가져오는 콘솔 절차**,
   gtag 직접 전환 태그 대신 GA4 가져오기를 쓰는 이유는 `web-google-ads.md`. 여기서는 **GA4로
   이벤트를 보내는 코드**까지만 다룬다.
-- SDK가 이벤트를 잘 보내는지 확인(GA4 DebugView·실시간)도 `web-google-ads.md` 8-1절.
+- 이벤트가 GA4·콘솔에 뜨는지 **어디서 보는지**는 `web-google-ads.md` 8-1절. 여기서는 그게
+  실시간으로 뜨게 하는 **디버그 스위치 켜는 법**(7절)만 다룬다.
 - 시크릿·환경변수 규칙 상세는 `state-schema.md` 6절.
 - 스키마 필드명·값(`analytics: mixpanel | amplitude` + ga4 병행)은 `state-schema.md`가 단일 소스.
 
@@ -240,3 +241,25 @@ NEXT_PUBLIC_AMPLITUDE_API_KEY=...
   액세스 토큰 등)은 절대 `NEXT_PUBLIC_`으로 노출하지 않는다.
 - 일반 HTML이면 측정 ID를 빌드 시 치환하거나 서버 템플릿에서 주입한다.
 - 시크릿을 `.growth/`나 레포에 평문으로 두지 않는 규칙은 `state-schema.md` 6절이 단일 소스다.
+
+---
+
+## 7. 동작 확인 — GA4 디버그 켜기
+
+콘솔에서 **어디를 보는지**(GA4 DebugView·실시간 보고서)는 `web-google-ads.md` 8-1절이 담당하고,
+여기서는 그 화면에 이벤트가 실시간으로 뜨게 하는 **디버그 스위치**만 켠다.
+
+- **개발 중 상시 디버그:** gtag 설정에 `debug_mode`를 켠다. 그러면 GA4 DebugView에 지금 브라우저의
+  이벤트가 실시간으로 뜬다.
+
+  ```ts
+  // 일반 HTML
+  gtag('config', 'G-XXXXXXX', { debug_mode: true });
+  ```
+
+  Next.js `@next/third-parties`처럼 config 옵션을 직접 못 넣는 경우엔, 크롬 확장
+  **Google Analytics Debugger**를 켜면 같은 효과가 난다(코드 수정 없이).
+- 배포 빌드에는 `debug_mode`를 남기지 않는다(디버그 트래픽이 실데이터에 섞인다).
+
+이벤트가 DebugView에조차 안 뜨면 광고 문제가 아니라 이 문서(gtag/로깅)의 문제다 — gtag 설치
+여부와 `sendGAEvent`/`window.gtag` 호출부터 되짚는다.
