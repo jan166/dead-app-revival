@@ -21,7 +21,8 @@ argument-hint: (선택) 붙여넣을 지표 — 없으면 커맨드가 요청
 
 `.growth/challenge.yaml`을 읽는다.
 - 없으면 → `/growth-lab:start` 안내 후 종료. `phase`가 `live`가 아니면 → 현재 phase 커맨드 안내 후 종료.
-- 일차 **N = 오늘 − `schedule.start_date` + 1**. N이 기간(기본 7)을 넘으면 → "챌린지 종료. `/growth-lab:review`로 회고하세요" 안내 후 종료.
+- 일차 **N = 오늘 − `schedule.start_date` + 1** (로그 파일명 `d{N}.md`·해설용).
+- **종료 판정은 `end_date` 단일 기준**: 오늘이 `schedule.end_date`보다 **뒤면** → "챌린지 종료. `/growth-lab:review`로 회고하세요" 안내 후 종료. (오늘이 `end_date` 당일이면 마지막 일차이므로 진행한다.)
 
 ### 2. 지표 수집
 

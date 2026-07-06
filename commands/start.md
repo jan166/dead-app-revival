@@ -67,6 +67,7 @@ argument-hint: (인자 없음 — 인터뷰로 진행)
 `state-schema.md` 1절 템플릿으로 `.growth/challenge.yaml`을 만든다:
 
 - `phase: implementing`
+- `schedule.duration_days`에 인터뷰의 **기간**(기본 7)을 기록한다. `start_date`/`end_date`는 아직 비워 둔다 — `console`이 게시일에 확정한다.
 - `checklist`는 **트랙(및 platform)별 항목만** 넣는다 — `state-schema.md` 3절의 해당 블록(app/android · app/ios · web)을 그대로. 다른 트랙 항목을 섞지 않는다.
 - `assumptions`는 5단계에서 잡은 값. 트랙에 맞는 키만(`cpi_range`[app] / `cpc_range`[web]).
 - `campaign.d4_rule`은 `threshold: 10`, `metric: daily_activations`. `bid_strategy`는 초기값(app `install_volume` / web `click_volume`).

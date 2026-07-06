@@ -48,10 +48,13 @@ budget:
   total_krw: 70000
 
 schedule:
+  duration_days: 7                 # 인터뷰에서 받은 캠페인 기간(일). start가 기록, console이 end_date 계산에 사용
   start_date: ...                  # YYYY-MM-DD. 캠페인 게시일(console 완료 시 확정)
-  end_date: ...                    # YYYY-MM-DD
+  end_date: ...                    # YYYY-MM-DD. console이 start_date + (duration_days − 1)로 확정
 
-phase: setup | implementing | console | live | done   # 라우팅 기준 (2절 참조)
+phase: setup | implementing | console | live | done
+                                   # 라우팅 기준 (2절 참조). setup은 파일 생성 전 개념 상태 —
+                                   #   디스크에 기록되지 않는다(challenge.yaml 부재 = setup).
 
 checklist:                         # 콘솔 세팅 진행 상황 (트랙별 항목, 3절 참조)
   ...: false

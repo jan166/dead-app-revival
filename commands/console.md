@@ -43,5 +43,5 @@ argument-hint: (인자 없음 — 미완료 항목부터 재개)
 
 `checklist`의 **모든 항목이 `true`**가 되면(전이 규칙 `state-schema.md` 2절):
 - `phase`를 `live`로 갱신.
-- `schedule.start_date`를 **캠페인 게시일**로 확정(사용자가 게시한 날짜).
+- `schedule.start_date`를 **캠페인 게시일**로 확정(사용자가 게시한 날짜)하고, **`schedule.end_date = start_date + (duration_days − 1)`도 함께 세팅**한다(예: 게시일 2026-07-06 + 7일 → end_date 2026-07-12). 이 `end_date`가 이후 `daily`의 종료 판정 단일 기준이다.
 - "내일부터 매일 **`/growth-lab:daily`**로 체크인하세요"를 안내한다.
