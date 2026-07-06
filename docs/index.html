@@ -319,11 +319,87 @@
   .foot p{color:var(--faint);font-size:.9rem;max-width:44ch}
   .foot .tag{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--faint);letter-spacing:.08em}
 
+  /* ---------- framework (diagnose → prescribe) ---------- */
+  .fw-heading{display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap}
+  .fw-arrow{color:var(--signal)}
+  .phases{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:48px;
+    border:1px solid var(--line);border-radius:16px;background:var(--surface);
+    overflow:hidden;box-shadow:var(--shadow);
+  }
+  .phase{padding:24px 22px;border-right:1px solid var(--line);position:relative}
+  .phase:last-child{border-right:0}
+  .phase .ptag{
+    font-family:ui-monospace,Menlo,monospace;font-size:.7rem;font-weight:700;
+    letter-spacing:.14em;color:var(--faint);display:flex;align-items:center;gap:.6em;margin-bottom:14px;
+  }
+  .phase .ptag b{color:var(--signal)}
+  .phase h3{font-size:1.02rem;font-weight:750;letter-spacing:-.01em;margin-bottom:7px}
+  .phase .en-role{
+    font-family:ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--growth);
+    letter-spacing:.04em;margin-bottom:9px;
+  }
+  .phase p{color:var(--muted);font-size:.86rem;line-height:1.5}
+  .phase.is-focus{background:color-mix(in srgb, var(--signal) 9%, var(--surface))}
+  .phase.is-focus .ptag b{color:var(--signal)}
+
+  /* decision tree — the signature of this section */
+  .tree{
+    margin-top:22px;border:1px solid var(--line-strong);border-radius:18px;
+    background:linear-gradient(180deg,var(--surface),var(--bg-2));
+    padding:26px 26px 28px;box-shadow:var(--shadow);
+  }
+  .tree-head{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding-bottom:20px;margin-bottom:6px;border-bottom:1px dashed var(--line-strong);
+  }
+  .tree-trunk{
+    font-family:ui-monospace,Menlo,monospace;font-size:.82rem;font-weight:700;
+    color:var(--text);background:var(--bg-2);border:1px solid var(--line-strong);
+    padding:9px 15px;border-radius:9px;
+  }
+  .tree-trunk .lbl{color:var(--faint);margin-right:.5em}
+  .tree-q{color:var(--muted);font-size:.9rem}
+  .branches{display:grid;gap:2px;margin-top:6px}
+  .dbranch{
+    display:grid;grid-template-columns:150px 1fr auto 1.2fr;gap:20px;align-items:center;
+    padding:18px 4px 18px 18px;border-left:3px solid var(--cls);border-radius:0 10px 10px 0;
+    position:relative;
+  }
+  .dbranch + .dbranch{border-top:1px solid var(--line)}
+  .dbranch .cls-tag{
+    font-family:ui-monospace,Menlo,monospace;font-size:.74rem;font-weight:700;
+    color:var(--cls);letter-spacing:.04em;display:flex;flex-direction:column;gap:3px;
+  }
+  .dbranch .cls-tag .en{color:var(--faint);font-weight:600;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}
+  .dbranch .symptom{color:var(--text);font-size:.95rem;font-weight:600}
+  .dbranch .to{color:var(--cls);font-family:ui-monospace,Menlo,monospace;font-weight:700}
+  .dbranch .fix{color:var(--muted);font-size:.92rem;line-height:1.5}
+  .cls-measure{--cls:var(--signal)}
+  .cls-ad{--cls:var(--growth)}
+  .cls-product{--cls:var(--danger)}
+  .cls-sample{--cls:var(--faint)}
+
+  .fw-note{
+    margin-top:22px;display:flex;gap:14px;align-items:flex-start;
+    border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:0 12px 12px 0;
+    background:var(--surface);padding:20px 22px;box-shadow:var(--shadow);
+  }
+  .fw-note .mk{color:var(--signal);font-family:ui-monospace,Menlo,monospace;font-weight:700;line-height:1.5}
+  .fw-note p{color:var(--text);font-size:1rem;line-height:1.55}
+  .fw-note b{color:var(--signal)}
+
   /* ---------- responsive ---------- */
   @media (max-width:900px){
     .grid-3,.diff{grid-template-columns:1fr}
     .grid-4,.tracks{grid-template-columns:repeat(2,1fr)}
     .split{grid-template-columns:1fr}
+    .phases{grid-template-columns:1fr 1fr}
+    .phase{border-right:0;border-bottom:1px solid var(--line)}
+    .phase:nth-child(odd){border-right:1px solid var(--line)}
+    .dbranch{grid-template-columns:120px 1fr;gap:8px 16px}
+    .dbranch .to{display:none}
+    .dbranch .fix{grid-column:1 / -1;padding-left:0}
   }
   @media (max-width:600px){
     body{font-size:16px}
@@ -335,6 +411,9 @@
     .step-thread{display:none}
     .cmd{white-space:normal;word-break:break-all}
     .brand{font-size:.9rem}
+    .phases{grid-template-columns:1fr}
+    .phase{border-right:0!important;border-bottom:1px solid var(--line)}
+    .dbranch{grid-template-columns:1fr;gap:6px}
   }
   @media (prefers-reduced-motion:reduce){
     *,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -531,6 +610,88 @@
             <p data-ko="종료 후 퍼널 이탈·리텐션 회고 리포트를 내고, 다음 사이클(미국 타깃 + 수익모델) 견적을 제안한다." data-en="After the run, get a funnel-drop and retention retro report, plus a scoped next cycle (US targeting + monetization).">종료 후 퍼널 이탈·리텐션 회고 리포트를 내고, 다음 사이클(미국 타깃 + 수익모델) 견적을 제안한다.</p>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FRAMEWORK: diagnose → prescribe -->
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow" data-ko="진단 → 처방 프레임워크" data-en="THE DIAGNOSE → PRESCRIBE FRAMEWORK">진단 → 처방 프레임워크</div>
+      <h2 data-ko="감이 아니라, 판정 트리로." data-en="Not a hunch — a decision tree.">감이 아니라, 판정 트리로.</h2>
+      <p class="lede" data-ko="7일은 다섯 단계의 검증 루프로 돈다. 매일 지표를 룰에 통과시켜 '광고 문제냐, 제품 문제냐, 측정 문제냐'를 분리한다." data-en="The 7 days run as a five-stage validation loop. Every day the metrics pass through rules that separate an ad problem from a product problem from a measurement problem.">7일은 다섯 단계의 검증 루프로 돈다. 매일 지표를 룰에 통과시켜 '광고 문제냐, 제품 문제냐, 측정 문제냐'를 분리한다.</p>
+
+      <!-- 5-stage loop -->
+      <div class="phases">
+        <div class="phase">
+          <div class="ptag"><b>01</b><span>LOOP</span></div>
+          <div class="en-role">Hypothesize</div>
+          <h3 data-ko="가설" data-en="Hypothesize">가설</h3>
+          <p data-ko="이 제품의 activation 순간 — 핵심 가치를 처음 경험하는 행동 — 을 정의한다." data-en="Define this product's activation moment: the action where a user first feels the core value.">이 제품의 activation 순간 — 핵심 가치를 처음 경험하는 행동 — 을 정의한다.</p>
+        </div>
+        <div class="phase">
+          <div class="ptag"><b>02</b><span>LOOP</span></div>
+          <div class="en-role">Instrument</div>
+          <h3 data-ko="계측" data-en="Instrument">계측</h3>
+          <p data-ko="1인 1회만 집계되는 전환 이벤트를 코드·콘솔 양쪽에 심고, D1에 가장 먼저 검증한다. 트래킹이 틀리면 뒤의 모든 판단이 무너진다." data-en="Wire a once-per-user conversion event into both code and consoles, and verify it first on D1 — if tracking is wrong, every later call collapses.">1인 1회만 집계되는 전환 이벤트를 코드·콘솔 양쪽에 심고, D1에 가장 먼저 검증한다. 트래킹이 틀리면 뒤의 모든 판단이 무너진다.</p>
+        </div>
+        <div class="phase">
+          <div class="ptag"><b>03</b><span>LOOP</span></div>
+          <div class="en-role">Experiment</div>
+          <h3 data-ko="실험" data-en="Experiment">실험</h3>
+          <p data-ko="저CPI 전 세계 캠페인으로 실트래픽을 주입한다. D1~D3는 '설치 수 최대화' 워밍업." data-en="Inject real traffic with a low-CPI worldwide campaign. D1–D3 is a 'maximize installs' warm-up.">저CPI 전 세계 캠페인으로 실트래픽을 주입한다. D1~D3는 '설치 수 최대화' 워밍업.</p>
+        </div>
+        <div class="phase is-focus">
+          <div class="ptag"><b>04</b><span data-ko="핵심" data-en="CORE">핵심</span></div>
+          <div class="en-role">Diagnose</div>
+          <h3 data-ko="진단" data-en="Diagnose">진단</h3>
+          <p data-ko="매일 지표를 정규화하고, 아래 룰 기반 판정 트리로 문제를 분리한다." data-en="Normalize the metrics daily and split the problem with the rule-based decision tree below.">매일 지표를 정규화하고, 아래 룰 기반 판정 트리로 문제를 분리한다.</p>
+        </div>
+        <div class="phase">
+          <div class="ptag"><b>05</b><span>LOOP</span></div>
+          <div class="en-role">Prescribe &amp; Learn</div>
+          <h3 data-ko="처방과 학습" data-en="Prescribe &amp; Learn">처방과 학습</h3>
+          <p data-ko="하루 1개 변경 원칙으로 학습 리셋을 막고, D4에 입찰 전략을 분기한다. 회고에서 '다음 사이클 전에 고칠 1가지'를 제품 백로그로 남긴다." data-en="One change a day (so the campaign's learning never resets), a bid-strategy branch on D4, and a closing retro that leaves one 'fix-before-next-cycle' item in your backlog.">하루 1개 변경 원칙으로 학습 리셋을 막고, D4에 입찰 전략을 분기한다. 회고에서 '다음 사이클 전에 고칠 1가지'를 제품 백로그로 남긴다.</p>
+        </div>
+      </div>
+
+      <!-- decision tree (step 04 detail) -->
+      <div class="tree" aria-label="Diagnosis decision tree">
+        <div class="tree-head">
+          <span class="tree-trunk"><span class="lbl">04 ·</span><span data-ko="정규화된 D1~D7 지표" data-en="Normalized D1–D7 metrics">정규화된 D1~D7 지표</span></span>
+          <span class="tree-q" data-ko="→ 무엇이 문제인가?" data-en="→ what's actually wrong?">→ 무엇이 문제인가?</span>
+        </div>
+        <div class="branches">
+          <div class="dbranch cls-measure">
+            <div class="cls-tag"><span data-ko="측정 문제" data-en="Measurement">측정 문제</span><span class="en">TRACKING</span></div>
+            <div class="symptom" data-ko="설치는 있는데 전환이 0" data-en="Installs land, conversions stay at 0">설치는 있는데 전환이 0</div>
+            <div class="to">→</div>
+            <div class="fix" data-ko="계측 재점검 — 이벤트가 실제로 찍히는지 먼저 확인한다." data-en="Re-check instrumentation — confirm the event actually fires before anything else.">계측 재점검 — 이벤트가 실제로 찍히는지 먼저 확인한다.</div>
+          </div>
+          <div class="dbranch cls-ad">
+            <div class="cls-tag"><span data-ko="광고 문제" data-en="Ad">광고 문제</span><span class="en">ADS</span></div>
+            <div class="symptom" data-ko="CPI·CTR이 나쁨" data-en="Poor CPI / CTR">CPI·CTR이 나쁨</div>
+            <div class="to">→</div>
+            <div class="fix" data-ko="소재·키워드·타깃을 처방한다." data-en="Prescribe new creatives, keywords, and targeting.">소재·키워드·타깃을 처방한다.</div>
+          </div>
+          <div class="dbranch cls-product">
+            <div class="cls-tag"><span data-ko="제품 문제" data-en="Product">제품 문제</span><span class="en">PRODUCT</span></div>
+            <div class="symptom" data-ko="유입은 정상인데 activation rate가 낮음" data-en="Traffic is fine, but activation rate is low">유입은 정상인데 activation rate가 낮음</div>
+            <div class="to">→</div>
+            <div class="fix" data-ko="온보딩 이탈 지점을 분석해 처방한다. 광고로는 해결되지 않는다." data-en="Analyze the onboarding drop-off point. Ads cannot fix this one.">온보딩 이탈 지점을 분석해 처방한다. 광고로는 해결되지 않는다.</div>
+          </div>
+          <div class="dbranch cls-sample">
+            <div class="cls-tag"><span data-ko="표본 문제" data-en="Sample">표본 문제</span><span class="en">SAMPLE</span></div>
+            <div class="symptom" data-ko="전환 30건 미만" data-en="Fewer than 30 conversions">전환 30건 미만</div>
+            <div class="to">→</div>
+            <div class="fix" data-ko="비율은 아직 노이즈다 — 예산·기간을 재계산한다." data-en="The rate is still noise — recompute budget and duration.">비율은 아직 노이즈다 — 예산·기간을 재계산한다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fw-note">
+        <span class="mk">※</span>
+        <p data-ko="핵심은 여기다. 대부분은 지표가 나쁘면 '광고를 더 태울까'로 직행한다. growth-lab은 룰로 먼저 나눈다 — 광고 문제인지, 제품 문제인지, 애초에 측정이 틀린 건지." data-en="This is the point. Most people see bad numbers and jump straight to 'spend more on ads.' growth-lab splits it by rule first — is it the ads, the product, or was the measurement wrong to begin with?">핵심은 여기다. 대부분은 지표가 나쁘면 '광고를 더 태울까'로 직행한다. growth-lab은 룰로 먼저 나눈다 — 광고 문제인지, 제품 문제인지, 애초에 측정이 틀린 건지.</p>
       </div>
     </div>
   </section>
