@@ -30,7 +30,7 @@ Claude Code 플러그인이다.
 
 | 축 | 지원 |
 |---|---|
-| 데이터 입력 | 붙여넣기(텍스트/스크린샷/CSV) 기본 + Mixpanel API 선택 연동 (하이브리드) |
+| 데이터 입력 | 붙여넣기(텍스트/스크린샷/CSV) 기본 + 선택 API 연동: Mixpanel(제품 지표)·Meta Marketing API(광고 지표) (하이브리드) |
 | 언어 | 가이드·대화 한국어 / 광고 카피·스토어/랜딩 문구 영어 |
 
 웹앱 트랙 차별점: 에이전트가 **라이브 홈페이지를 직접 열어 분석**(WebFetch/Playwright)해
@@ -63,7 +63,7 @@ Claude Code 플러그인이다.
                         웹: GA4↔Google Ads 전환 연결, 검색/PMax 캠페인 세팅,
                         공통: Mixpanel/Amplitude 퍼널·리텐션 차트 만들기)
                        완료 항목은 상태 파일 체크리스트에 반영
-/growth-lab:daily      D1~D7 매일: 지표 수집(붙여넣기 또는 Mixpanel API)
+/growth-lab:daily      D1~D7 매일: 지표 수집(붙여넣기 또는 Mixpanel·Meta API)
                        → campaign-analyst 분석 → D4 분기 판단 → 다음 액션
 /growth-lab:review     캠페인 종료 후: 퍼널 이탈·리텐션 분석 → 회고 리포트
                        → 다음 사이클(미국 타깃 + BM) 견적 제언
@@ -100,7 +100,8 @@ growth-lab/
 │           ├── ad-creatives.md      # 광고 소재 가이드 + 영문 카피 예시 패턴
 │           ├── daily-ops.md         # D1~D7 운영 플레이북, D4 분기 룰, 미달 대응 시나리오
 │           ├── retention-review.md  # 리텐션 해석·회고 리포트 템플릿, 다음 사이클 제언
-│           └── api-integration.md   # Mixpanel API 선택 연동 (시크릿 보관 방법 포함)
+│           └── api-integration.md   # 선택 API 연동: Mixpanel(제품 지표) + Meta Marketing
+│                                    #   API(광고 지표, Graph API insights) — 시크릿 보관 포함
 ├── agents/
 │   └── campaign-analyst.md          # 일일 지표 파싱·해석 전담 서브에이전트
 ├── README.md                        # 설치법 + 챌린지 소개 (GitHub 공개용)
@@ -160,7 +161,9 @@ assumptions:                       # 사전 추정 → 실측으로 갱신
 campaign:
   d4_rule: { threshold: 10, metric: daily_activations }
   bid_strategy: install_volume | in_app_action   # D4 분기 결과 기록
-api: { mixpanel_configured: false } # 시크릿 자체는 저장하지 않음 (환경변수 안내)
+api:                               # 시크릿 자체는 저장하지 않음 (환경변수 안내)
+  mixpanel_configured: false       # 제품 지표 자동 조회
+  meta_configured: false           # [iOS/Meta] 광고 지표 자동 조회 (Graph API insights)
 ```
 
 ### 시크릿·공개 안전
@@ -174,7 +177,11 @@ api: { mixpanel_configured: false } # 시크릿 자체는 저장하지 않음 (�
 ### 일일 체크인 (`/growth-lab:daily`)
 
 1. **입력 수집** — 사용자가 Google Ads·Firebase·Mixpanel 화면의 숫자/스크린샷을
-   붙여넣거나, Mixpanel API가 설정돼 있으면 에이전트가 이벤트 수를 직접 조회
+   붙여넣거나(CSV 내보내기 파일도 지원), 선택 API가 설정돼 있으면 에이전트가 직접 조회:
+   - Mixpanel API — activation 이벤트 수 등 제품 지표
+   - Meta Marketing API — [iOS/Meta] 지출·클릭·설치 등 광고 지표
+     (Graph API `act_<계정ID>/insights`, `ads_read` 시스템 사용자 토큰.
+      Google Ads API와 달리 개발자 토큰 심사가 없어 1인 개발자도 세팅 가능)
 2. **정규화** — campaign-analyst가 파싱해 트랙별 표준 지표 셋으로 변환:
    - [app] 지출, 설치 수, CPI, activation 수, activation rate
    - [web] 지출, 클릭, CPC, 방문(세션), 가입/activation 수, CVR
