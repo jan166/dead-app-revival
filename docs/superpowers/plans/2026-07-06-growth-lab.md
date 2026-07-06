@@ -304,7 +304,7 @@ export async function trackActivationOnce(event: string) {
 1. **D1~D7 플레이북 표**: 일차 | 할 일 | 확인 지표 | 판단 포인트. D1: 지출 시작·전환 수신 확인(트래킹 버그는 D1에 잡아야 함) / D2~D3: CPI·CPC 실측→assumptions 재보정 / D4: 분기 판단 / D5~D6: 최적화 학습 관찰(변경 금지 원칙) / D7: 마감·review 예고
 2. **D4 분기 룰(정확한 정의)**: 직전 3일(D1~D3) activation 합계 ≥ 30(일평균 10) → 입찰 전환 가이드([app] 인앱 액션 최적화 / [web] 전환수 최대화·tCPA). 미만 → 대응 트리:
    - 먼저 **전환 미집계 의심** 배제(설치·방문은 있는데 activation 0 → implement/console 재점검)
-   - activation rate < 10% → 제품 문제: 온보딩 이탈 지점 분석 우선, 소재로 해결 불가 명시
+   - activation rate가 assumptions.activation_rate_range 하단 미만(트랙별: [app] 10% / [web] 5%) → 제품 문제: 온보딩 이탈 지점 분석 우선, 소재로 해결 불가 명시
    - CPI/CPC가 가정 상단 초과 → 소재·키워드 교체, 타깃 확대
    - 표본 자체 부족 → 예산 증액/기간 연장 제안(budget-math 공식)
 3. **이상 신호 목록 + 대응**: 지출 급증(일 예산 2배↑ — Google Ads는 일 예산의 최대 2배까지 소진 가능함을 설명), 설치/클릭 0(캠페인 미승인·심사 중 확인), 전환 0, CTR < 0.5%(소재 문제)
