@@ -154,7 +154,7 @@ Run: `bash scripts/lint.sh` / Expected: `MISSING: commands/start.md` 등 출력,
 
 1. **정의 원칙**: activation = "사용자가 제품의 핵심 가치를 처음 경험한 순간". 판별 질문 3개 — (a) 이 행동을 한 사용자는 다시 올 이유가 생겼는가 (b) 온보딩 절차 완료와 혼동하고 있지 않은가 (c) 설치 후 첫 세션 내 도달 가능한가.
 2. **1인 1회 집계 설계**: 이벤트명은 `*_first` 접미사(예: `workout_unlock_first`), 클라이언트에서 로컬 플래그+유저 프로퍼티(`has_activated`)로 재발송 방지, Google Ads/Meta 전환 설정에서도 "1회만 집계(one per user)" 옵션 선택 — 이중 안전장치.
-3. **이벤트 네이밍 컨벤션**: snake_case, 동사_목적어, 파라미터 최소화.
+3. **이벤트 네이밍 컨벤션**: snake_case, 목적어(대상)_행동 순서(예: recipe_generated), 파라미터 최소화.
 4. **예시 매핑 4종** (검증 시나리오와 동일): 푸시업 스크린락 → `pushup_unlock_first` / AI 저널 → `journal_summary_viewed_first` / 냉장고 레시피 → `recipe_generated_first` / 웹 SaaS → `signup_completed_first` 또는 첫 핵심 기능 사용 — 각각 이유 1~2문장.
 - [ ] **Step 2: Commit** — `docs: activation 이벤트 설계 가이드`
 
