@@ -1,4 +1,4 @@
-# growth-lab
+# Dead App Revival — growth-lab
 
 > **버려진 앱, 7만원, 진짜 유저.** — Abandoned app, ₩70,000, real users.
 
@@ -27,14 +27,14 @@
 
 ## 설치
 
-> 아래 명령은 [Claude Code 플러그인 공식 문서](https://code.claude.com/docs/en/plugins)의 절차를 따릅니다. GitHub 공개 전이라 마켓플레이스 주소는 `<repo-url>` 플레이스홀더입니다 — 공개 시 실제 `owner/repo`로 바꿔 쓰세요.
+> 아래 명령은 [Claude Code 플러그인 공식 문서](https://code.claude.com/docs/en/plugins)의 절차를 따릅니다.
 
 **A. 로컬에서 바로 실행 (개발·체험용)**
 
 레포를 클론한 뒤 `--plugin-dir`로 이 폴더를 가리켜 실행합니다:
 
 ```bash
-git clone <repo-url> growth-lab
+git clone https://github.com/jan166/dead-app-revival.git growth-lab
 claude --plugin-dir ./growth-lab
 ```
 
@@ -43,7 +43,7 @@ claude --plugin-dir ./growth-lab
 Claude Code 안에서 이 레포를 마켓플레이스로 추가하고 설치합니다:
 
 ```
-/plugin marketplace add <owner/repo>
+/plugin marketplace add jan166/dead-app-revival
 /plugin install growth-lab
 ```
 
