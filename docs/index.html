@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>growth-lab — 버려진 앱, 7만원, 진짜 유저</title>
+<meta name="description" content="초보 1인 개발자를 위한 저예산 실사용자 획득·activation 검증 동반 에이전트. Claude Code 플러그인.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F1618'/%3E%3Cpath d='M6 23 L13 20 L19 15 L26 8' fill='none' stroke='%235FB49C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='19' cy='15' r='3' fill='none' stroke='%23F2A63B' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root{
+    /* dark (default) — 야간 필드 랩 */
+    --bg:#0F1618;
+    --bg-2:#131F21;
+    --surface:#16211F;
+    --surface-2:#1B2A28;
+    --line:rgba(237,231,217,.10);
+    --line-strong:rgba(237,231,217,.18);
+    --grid:rgba(237,231,217,.045);
+    --text:#EDE7D9;
+    --muted:#93A19D;
+    --faint:#6E7C79;
+    --signal:#F2A63B;      /* 소듐 앰버 — 액션/플롯펜 */
+    --signal-ink:#0F1618;
+    --growth:#5FB49C;      /* 세이지-틸 — 성장/긍정 */
+    --growth-soft:rgba(95,180,156,.14);
+    --danger:#E8846A;
+    --shadow:0 1px 0 rgba(237,231,217,.04), 0 18px 44px -24px rgba(0,0,0,.7);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#F1EADB;
+      --bg-2:#EDE5D3;
+      --surface:#FBF6EA;
+      --surface-2:#F5EEDD;
+      --line:rgba(26,33,31,.12);
+      --line-strong:rgba(26,33,31,.20);
+      --grid:rgba(26,33,31,.05);
+      --text:#1A211F;
+      --muted:#55635F;
+      --faint:#7C8783;
+      --signal:#B56B12;
+      --signal-ink:#FBF6EA;
+      --growth:#2E7D66;
+      --growth-soft:rgba(46,125,102,.12);
+      --danger:#B4482C;
+      --shadow:0 1px 0 rgba(255,255,255,.6), 0 20px 44px -28px rgba(60,50,30,.4);
+    }
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  /* 방안지 텍스처 — 전역 미묘한 그리드 */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:28px 28px;
+    mask-image:radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
+    -webkit-mask-image:radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
+  }
+  .mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--signal);color:var(--signal-ink)}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    background:color-mix(in srgb, var(--bg) 72%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{
+    font-family:ui-monospace,"SF Mono",Menlo,monospace;
+    font-weight:700;font-size:.98rem;letter-spacing:-.01em;
+    display:flex;align-items:center;gap:.1em;
+  }
+  .brand .prompt{color:var(--growth)}
+  .brand .cursor{
+    display:inline-block;width:.55em;height:1.05em;margin-left:.15em;
+    background:var(--signal);vertical-align:-.16em;
+    animation:blink 1.15s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  /* language toggle */
+  .langtoggle{
+    display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;
+    padding:3px;font-family:ui-monospace,Menlo,monospace;font-size:.74rem;
+    background:var(--surface);
+  }
+  .langtoggle button{
+    border:0;background:transparent;color:var(--muted);cursor:pointer;
+    padding:5px 12px;border-radius:999px;font-weight:700;letter-spacing:.05em;
+    font-family:inherit;transition:color .18s,background .18s;
+  }
+  .langtoggle button.on{background:var(--signal);color:var(--signal-ink)}
+  .langtoggle button:focus-visible{outline:2px solid var(--growth);outline-offset:2px}
+
+  /* ---------- generic section rhythm ---------- */
+  .section{padding:96px 0}
+  .section-tight{padding:64px 0}
+  .eyebrow{
+    font-family:ui-monospace,Menlo,monospace;font-size:.73rem;font-weight:600;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--signal);
+    display:inline-flex;align-items:center;gap:.6em;margin-bottom:20px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--signal);opacity:.7}
+  h2{
+    font-size:clamp(1.85rem,4.2vw,2.9rem);font-weight:800;letter-spacing:-.03em;
+    line-height:1.04;max-width:20ch;
+  }
+  .lede{color:var(--muted);font-size:1.08rem;max-width:56ch;margin-top:20px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:132px 0 40px;position:relative}
+  .hero-eyebrow{
+    font-family:ui-monospace,Menlo,monospace;font-size:.76rem;font-weight:600;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--growth);
+    margin-bottom:26px;
+  }
+  h1{
+    font-size:clamp(2.5rem,7.2vw,5.1rem);font-weight:800;line-height:.96;
+    letter-spacing:-.045em;
+  }
+  h1 .l2{color:var(--signal)}
+  h1 .l3{color:var(--growth)}
+  .hero-sub{color:var(--muted);font-size:1.16rem;line-height:1.6;max-width:46ch;margin-top:28px}
+
+  .readout{
+    display:inline-flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    font-family:ui-monospace,Menlo,monospace;font-size:1.02rem;
+    margin-top:30px;padding:14px 20px;border:1px solid var(--line-strong);
+    border-radius:12px;background:var(--surface);box-shadow:var(--shadow);
+  }
+  .readout b{color:var(--signal);font-weight:700}
+  .readout .eq{color:var(--faint)}
+  .readout .total{color:var(--growth);font-weight:700}
+
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+  .btn{
+    display:inline-flex;align-items:center;gap:.55em;font-weight:700;
+    font-size:1rem;padding:14px 24px;border-radius:11px;cursor:pointer;
+    border:1px solid transparent;transition:transform .15s,box-shadow .2s,background .2s;
+    font-family:inherit;
+  }
+  .btn-primary{background:var(--signal);color:var(--signal-ink);box-shadow:var(--shadow)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--line-strong)}
+  .btn-ghost:hover{border-color:var(--signal);color:var(--signal)}
+  .btn:focus-visible{outline:2px solid var(--growth);outline-offset:3px}
+
+  /* plot */
+  .plot{
+    margin-top:56px;border:1px solid var(--line);border-radius:18px;
+    background:linear-gradient(180deg,var(--surface),var(--bg-2));
+    padding:22px 22px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .plot-head{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:ui-monospace,Menlo,monospace;font-size:.72rem;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;
+  }
+  .plot-head .live{display:inline-flex;align-items:center;gap:.5em;color:var(--growth)}
+  .plot-head .dot{width:7px;height:7px;border-radius:50%;background:var(--growth);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .plot svg{display:block;width:100%;height:auto}
+  .plot-cap{
+    font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--muted);
+    margin-top:10px;display:flex;gap:1.4em;flex-wrap:wrap;
+  }
+  .plot-cap b{color:var(--signal)}
+
+  .path-line{
+    fill:none;stroke:var(--growth);stroke-width:2.5;
+    stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:1400;stroke-dashoffset:1400;
+    animation:draw 2.2s .3s cubic-bezier(.5,0,.2,1) forwards;
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .vtx{opacity:0;animation:pop .4s forwards}
+  @keyframes pop{to{opacity:1}}
+  .tick{fill:var(--faint);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  .tick.d4{fill:var(--signal);font-weight:700}
+  .branch-ring{fill:none;stroke:var(--signal);stroke-width:2;opacity:0;animation:pop .5s 1.7s forwards}
+
+  /* ---------- problem ---------- */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+  .card{
+    border:1px solid var(--line);border-radius:16px;background:var(--surface);
+    padding:26px 24px;box-shadow:var(--shadow);
+  }
+  .card .idx{
+    font-family:ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--faint);
+    letter-spacing:.1em;
+  }
+  .card h3{font-size:1.18rem;font-weight:750;margin:12px 0 8px;letter-spacing:-.01em}
+  .card p{color:var(--muted);font-size:.98rem}
+
+  /* ---------- learn (4) ---------- */
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
+  .learn{
+    border:1px solid var(--line);border-radius:16px;padding:24px 22px;background:var(--surface);
+    position:relative;box-shadow:var(--shadow);
+  }
+  .learn .n{
+    font-family:ui-monospace,Menlo,monospace;font-size:.8rem;font-weight:700;
+    color:var(--signal);border:1px solid var(--line-strong);border-radius:8px;
+    width:34px;height:34px;display:grid;place-items:center;margin-bottom:16px;
+  }
+  .learn h3{font-size:1.05rem;font-weight:700;margin-bottom:8px;letter-spacing:-.01em}
+  .learn p{color:var(--muted);font-size:.92rem;line-height:1.55}
+
+  /* ---------- how it works ---------- */
+  .journey{margin-top:52px;display:grid;gap:14px}
+  .step{
+    display:grid;grid-template-columns:auto 1fr;gap:26px;
+    border:1px solid var(--line);border-radius:16px;background:var(--surface);
+    padding:26px 28px;box-shadow:var(--shadow);position:relative;
+    transition:border-color .2s,transform .2s;
+  }
+  .step:hover{border-color:var(--line-strong);transform:translateX(3px)}
+  .step-rail{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .step-num{
+    font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:.9rem;
+    color:var(--signal-ink);background:var(--signal);
+    width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+  }
+  .step-thread{flex:1;width:2px;background:var(--line-strong);border-radius:2px}
+  .step:last-child .step-thread{display:none}
+  .cmd{
+    font-family:ui-monospace,Menlo,monospace;font-size:.92rem;
+    color:var(--growth);background:var(--bg-2);border:1px solid var(--line);
+    padding:5px 11px;border-radius:8px;display:inline-block;margin-bottom:12px;
+    white-space:nowrap;
+  }
+  .cmd .sig{color:var(--faint)}
+  .step h3{font-size:1.22rem;font-weight:750;margin-bottom:8px;letter-spacing:-.015em}
+  .step p{color:var(--muted);font-size:.98rem}
+
+  /* 7-day mini timeline inside step 4 */
+  .days{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+  .day{
+    font-family:ui-monospace,Menlo,monospace;font-size:.72rem;font-weight:700;
+    padding:5px 9px;border-radius:7px;border:1px solid var(--line-strong);color:var(--muted);
+  }
+  .day.branch{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+
+  /* ---------- tracks ---------- */
+  .tracks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
+  .track{
+    border:1px solid var(--line);border-radius:16px;background:var(--surface);
+    padding:24px 22px;box-shadow:var(--shadow);
+  }
+  .track .plat{
+    font-family:ui-monospace,Menlo,monospace;font-size:.74rem;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--signal);margin-bottom:14px;display:block;
+  }
+  .track h3{font-size:1.1rem;font-weight:750;margin-bottom:8px}
+  .track p{color:var(--muted);font-size:.92rem;line-height:1.55}
+
+  /* ---------- differentiators ---------- */
+  .diff{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+  .diff-item{border-top:2px solid var(--signal);padding-top:22px}
+  .diff-item .k{
+    font-family:ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--faint);
+    letter-spacing:.12em;margin-bottom:10px;
+  }
+  .diff-item h3{font-size:1.22rem;font-weight:750;margin-bottom:10px;letter-spacing:-.015em}
+  .diff-item p{color:var(--muted);font-size:.98rem}
+
+  /* ---------- safety + prereq ---------- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:44px}
+  .panel{
+    border:1px solid var(--line);border-radius:16px;background:var(--surface);
+    padding:30px 28px;box-shadow:var(--shadow);
+  }
+  .panel .ph{
+    font-family:ui-monospace,Menlo,monospace;font-size:.73rem;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--signal);margin-bottom:18px;
+    display:flex;align-items:center;gap:.6em;
+  }
+  .panel ul{list-style:none;display:grid;gap:16px}
+  .panel li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+  .panel li .mk{color:var(--growth);font-family:ui-monospace,Menlo,monospace;font-weight:700;line-height:1.5}
+  .panel li strong{font-weight:700;display:block;margin-bottom:2px;letter-spacing:-.01em}
+  .panel li span{color:var(--muted);font-size:.94rem}
+
+  /* ---------- install / final ---------- */
+  .install{text-align:center;padding:110px 0}
+  .install h2{margin:0 auto;max-width:none;font-size:clamp(2.1rem,5.5vw,3.6rem)}
+  .install .sub{color:var(--muted);font-size:1.1rem;margin-top:18px}
+  .badge{
+    display:inline-flex;align-items:center;gap:.6em;margin-top:30px;
+    font-family:ui-monospace,Menlo,monospace;font-size:.95rem;
+    padding:13px 22px;border-radius:11px;border:1px dashed var(--line-strong);
+    background:var(--surface);color:var(--muted);
+  }
+  .badge .soon{color:var(--signal);font-weight:700}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:44px 0 60px}
+  .foot{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+  .foot .fb{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:1rem;margin-bottom:8px}
+  .foot p{color:var(--faint);font-size:.9rem;max-width:44ch}
+  .foot .tag{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--faint);letter-spacing:.08em}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .grid-3,.diff{grid-template-columns:1fr}
+    .grid-4,.tracks{grid-template-columns:repeat(2,1fr)}
+    .split{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    body{font-size:16px}
+    .grid-4,.tracks{grid-template-columns:1fr}
+    .section{padding:72px 0}
+    .hero{padding:112px 0 24px}
+    .step{grid-template-columns:1fr;gap:16px}
+    .step-rail{flex-direction:row}
+    .step-thread{display:none}
+    .cmd{white-space:normal;word-break:break-all}
+    .brand{font-size:.9rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .path-line{stroke-dashoffset:0}
+    .vtx,.branch-ring{opacity:1}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="prompt">/</span>growth-lab<span class="cursor" aria-hidden="true"></span></div>
+    <div class="langtoggle" role="group" aria-label="Language">
+      <button id="btn-ko" type="button" aria-pressed="true">KO</button>
+      <button id="btn-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-eyebrow" data-ko="CLAUDE CODE 플러그인 · 7일 챌린지" data-en="CLAUDE CODE PLUGIN · 7-DAY CHALLENGE">CLAUDE CODE 플러그인 · 7일 챌린지</div>
+      <h1>
+        <span class="l1" data-ko="버려진 앱," data-en="A dead app.">버려진 앱,</span><br>
+        <span class="l2" data-ko="7만원," data-en="₩70,000.">7만원,</span><br>
+        <span class="l3" data-ko="진짜 유저." data-en="Real users.">진짜 유저.</span>
+      </h1>
+      <p class="hero-sub" data-ko="초보 1인 개발자를 위한 저예산 실사용자 획득·activation 검증 동반 에이전트. 하루 1만원씩 7일, 전 세계 실유저를 데려오고 퍼널 데이터를 직접 눈으로 확인한다." data-en="A low-budget companion agent for solo indie developers — acquire real users worldwide and watch your activation funnel with your own eyes. ₩10,000 a day, for 7 days.">초보 1인 개발자를 위한 저예산 실사용자 획득·activation 검증 동반 에이전트. 하루 1만원씩 7일, 전 세계 실유저를 데려오고 퍼널 데이터를 직접 눈으로 확인한다.</p>
+
+      <div class="readout" aria-hidden="false">
+        <span><b>₩10,000</b> <span data-ko="/일" data-en="/day">/일</span></span>
+        <span class="eq">×</span>
+        <span><b data-ko="7일" data-en="7 days">7일</b></span>
+        <span class="eq">=</span>
+        <span class="total"><span data-ko="총 " data-en="">총 </span>₩70,000</span>
+      </div>
+
+      <div class="cta-row">
+        <a href="#how" class="btn btn-primary" data-ko="동작 방식 보기" data-en="See how it works">동작 방식 보기</a>
+        <a href="#install" class="btn btn-ghost" data-ko="시작하기" data-en="Get started">시작하기</a>
+      </div>
+
+      <!-- SIGNATURE: plotted growth curve -->
+      <div class="plot">
+        <div class="plot-head">
+          <span data-ko="ACTIVATION 퍼널 · 7일" data-en="ACTIVATION FUNNEL · 7 DAYS">ACTIVATION 퍼널 · 7일</span>
+          <span class="live"><span class="dot"></span><span data-ko="측정 중" data-en="MEASURING">측정 중</span></span>
+        </div>
+        <svg viewBox="0 0 720 250" role="img" aria-label="7-day growth curve">
+          <!-- baseline -->
+          <line x1="40" y1="212" x2="700" y2="212" stroke="var(--line)" stroke-width="1"/>
+          <!-- area under curve -->
+          <path d="M40,196 L146,188 L253,176 L360,166 L466,128 L573,86 L680,48 L680,212 L40,212 Z" fill="var(--growth-soft)"/>
+          <!-- the curve -->
+          <path class="path-line" d="M40,196 L146,188 L253,176 L360,166 L466,128 L573,86 L680,48"/>
+          <!-- D4 branch ring -->
+          <circle class="branch-ring" cx="360" cy="166" r="12"/>
+          <!-- vertices + day ticks -->
+          <g>
+            <circle class="vtx" cx="40"  cy="196" r="4" fill="var(--growth)" style="animation-delay:.5s"/>
+            <circle class="vtx" cx="146" cy="188" r="4" fill="var(--growth)" style="animation-delay:.8s"/>
+            <circle class="vtx" cx="253" cy="176" r="4" fill="var(--growth)" style="animation-delay:1.1s"/>
+            <circle class="vtx" cx="360" cy="166" r="5" fill="var(--signal)" style="animation-delay:1.4s"/>
+            <circle class="vtx" cx="466" cy="128" r="4" fill="var(--growth)" style="animation-delay:1.7s"/>
+            <circle class="vtx" cx="573" cy="86"  r="4" fill="var(--growth)" style="animation-delay:2s"/>
+            <circle class="vtx" cx="680" cy="48"  r="5" fill="var(--growth)" style="animation-delay:2.3s"/>
+          </g>
+          <g>
+            <text class="tick" x="40"  y="236" text-anchor="middle">D1</text>
+            <text class="tick" x="146" y="236" text-anchor="middle">D2</text>
+            <text class="tick" x="253" y="236" text-anchor="middle">D3</text>
+            <text class="tick d4" x="360" y="236" text-anchor="middle">D4</text>
+            <text class="tick" x="466" y="236" text-anchor="middle">D5</text>
+            <text class="tick" x="573" y="236" text-anchor="middle">D6</text>
+            <text class="tick" x="680" y="236" text-anchor="middle">D7</text>
+          </g>
+        </svg>
+        <div class="plot-cap">
+          <span data-ko="── 설치 → 인앱 액션 → 리텐션" data-en="── installs → in-app action → retention">── 설치 → 인앱 액션 → 리텐션</span>
+          <span><b>D4</b> <span data-ko="분기 판단: 설치 최대화 → 인앱 액션 최적화" data-en="branch call: max installs → optimize in-app actions">분기 판단: 설치 최대화 → 인앱 액션 최적화</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow" data-ko="왜 GROWTH-LAB인가" data-en="WHY GROWTH-LAB">왜 GROWTH-LAB인가</div>
+      <h2 data-ko="출시는 했는데, 거기서 멈췄다." data-en="You shipped it. Then it stalled.">출시는 했는데, 거기서 멈췄다.</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="idx">01</div>
+          <h3 data-ko="버려둔 앱이 있다" data-en="A shelved app">버려둔 앱이 있다</h3>
+          <p data-ko="스토어에 올려두었지만 유저는 오지 않는다. 다음 스텝을 모른다." data-en="It's live on the store, but nobody comes — and you don't know the next move.">스토어에 올려두었지만 유저는 오지 않는다. 다음 스텝을 모른다.</p>
+        </div>
+        <div class="card">
+          <div class="idx">02</div>
+          <h3 data-ko="광고는 어렵고 비싸 보인다" data-en="Ads look hard and expensive">광고는 어렵고 비싸 보인다</h3>
+          <p data-ko="어디에, 얼마를, 어떻게 태워야 할지 감이 없다." data-en="No idea where to spend, how much, or how to run it.">어디에, 얼마를, 어떻게 태워야 할지 감이 없다.</p>
+        </div>
+        <div class="card">
+          <div class="idx">03</div>
+          <h3 data-ko="마케팅 용어를 모른다" data-en="Marketing jargon is a wall">마케팅 용어를 모른다</h3>
+          <p data-ko="CPI, CPA, tCPA… 첫 줄부터 막힌다." data-en="CPI, CPA, tCPA… stuck on line one.">CPI, CPA, tCPA… 첫 줄부터 막힌다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow" data-ko="이 챌린지로 배우는 것" data-en="WHAT YOU'LL LEARN">이 챌린지로 배우는 것</div>
+      <h2 data-ko="7일이 끝나면, 네 가지가 남는다." data-en="After 7 days, four things stick.">7일이 끝나면, 네 가지가 남는다.</h2>
+      <div class="grid-4">
+        <div class="learn">
+          <div class="n">1</div>
+          <h3 data-ko="Paid 마케팅으로 유저 확보" data-en="Acquire users with paid ads">Paid 마케팅으로 유저 확보</h3>
+          <p data-ko="CPI·CPA·tCPA 같은 용어를 직접 써보며 익힌다." data-en="Learn CPI, CPA, and tCPA by actually using them.">CPI·CPA·tCPA 같은 용어를 직접 써보며 익힌다.</p>
+        </div>
+        <div class="learn">
+          <div class="n">2</div>
+          <h3 data-ko="전환 추적 세팅" data-en="Conversion tracking">전환 추적 세팅</h3>
+          <p data-ko="캠페인 타입을 이해하고 전환을 추적하도록 세팅한다." data-en="Understand campaign types and wire up conversion tracking.">캠페인 타입을 이해하고 전환을 추적하도록 세팅한다.</p>
+        </div>
+        <div class="learn">
+          <div class="n">3</div>
+          <h3 data-ko="Activation 퍼널 분석" data-en="Activation funnel analysis">Activation 퍼널 분석</h3>
+          <p data-ko="실제 사용자가 어디서 이탈하는지 데이터로 본다." data-en="See exactly where real users drop off, in the data.">실제 사용자가 어디서 이탈하는지 데이터로 본다.</p>
+        </div>
+        <div class="learn">
+          <div class="n">4</div>
+          <h3 data-ko="리텐션 측정" data-en="Retention measurement">리텐션 측정</h3>
+          <p data-ko="돌아오는 유저가 있는지 숫자로 확인한다." data-en="Find out, in numbers, whether users come back.">돌아오는 유저가 있는지 숫자로 확인한다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how" style="background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="eyebrow" data-ko="동작 방식 · 5개 커맨드 여정" data-en="HOW IT WORKS · A 5-COMMAND JOURNEY">동작 방식 · 5개 커맨드 여정</div>
+      <h2 data-ko="당신의 앱 레포에서, 처음부터 끝까지 같이." data-en="Right inside your app's repo — start to finish.">당신의 앱 레포에서, 처음부터 끝까지 같이.</h2>
+      <p class="lede" data-ko="다섯 개의 커맨드가 계획부터 회고까지 순서대로 이어진다." data-en="Five commands, in order, from plan to retrospective.">다섯 개의 커맨드가 계획부터 회고까지 순서대로 이어진다.</p>
+
+      <div class="journey">
+        <div class="step">
+          <div class="step-rail"><div class="step-num">1</div><div class="step-thread"></div></div>
+          <div>
+            <span class="cmd"><span class="sig">/growth-lab:</span>start</span>
+            <h3 data-ko="계획을 세운다" data-en="Plan the run">계획을 세운다</h3>
+            <p data-ko="트랙 선택(모바일 앱/웹앱) → 인터뷰 → activation 이벤트 정의 → 예산 타당성 계산(이 예산으로 검증 가능한 것과 불가능한 것을 정직하게) → 상세 계획서와 영문 광고 카피까지 생성한다." data-en="Pick a track (mobile app / web app), answer a short interview, define your activation event, run the budget feasibility math (honestly: what this budget can and can't validate), then generate a full plan plus English ad copy.">트랙 선택(모바일 앱/웹앱) → 인터뷰 → activation 이벤트 정의 → 예산 타당성 계산(이 예산으로 검증 가능한 것과 불가능한 것을 정직하게) → 상세 계획서와 영문 광고 카피까지 생성한다.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-num">2</div><div class="step-thread"></div></div>
+          <div>
+            <span class="cmd"><span class="sig">/growth-lab:</span>implement</span>
+            <h3 data-ko="코드를 심는다" data-en="Wire up the code">코드를 심는다</h3>
+            <p data-ko="앱 스택(RN·Flutter·Swift·Kotlin·Next.js)을 감지한 뒤, SDK와 이벤트 로깅 코드를 에이전트가 레포에 직접 구현한다." data-en="Detects your stack (RN, Flutter, Swift, Kotlin, Next.js), then the agent implements the SDK and event-logging code directly in your repo.">앱 스택(RN·Flutter·Swift·Kotlin·Next.js)을 감지한 뒤, SDK와 이벤트 로깅 코드를 에이전트가 레포에 직접 구현한다.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-num">3</div><div class="step-thread"></div></div>
+          <div>
+            <span class="cmd"><span class="sig">/growth-lab:</span>console</span>
+            <h3 data-ko="콘솔을 연결한다" data-en="Connect the consoles">콘솔을 연결한다</h3>
+            <p data-ko="Firebase↔Google Ads · Meta · GA4 콘솔 세팅을 클릭 단위 체크리스트로 안내한다." data-en="Walks you through Firebase↔Google Ads, Meta, and GA4 console setup as a click-by-click checklist.">Firebase↔Google Ads · Meta · GA4 콘솔 세팅을 클릭 단위 체크리스트로 안내한다.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-num">4</div><div class="step-thread"></div></div>
+          <div>
+            <span class="cmd"><span class="sig">/growth-lab:</span>daily</span>
+            <h3 data-ko="7일을 함께 뛴다" data-en="Run the 7 days together">7일을 함께 뛴다</h3>
+            <p data-ko="D1~D7 매일 지표를 붙여넣으면(또는 API 자동 조회) 분석·판단한다. D4엔 '설치 최대화 → 인앱 액션 최적화' 분기를 자동으로 짚어준다." data-en="Paste your metrics each day, D1–D7 (or pull them via API), for analysis and calls. On D4 it automatically flags the branch: max installs → optimize in-app actions.">D1~D7 매일 지표를 붙여넣으면(또는 API 자동 조회) 분석·판단한다. D4엔 '설치 최대화 → 인앱 액션 최적화' 분기를 자동으로 짚어준다.</p>
+            <div class="days">
+              <span class="day">D1</span><span class="day">D2</span><span class="day">D3</span>
+              <span class="day branch">D4 ⑂</span>
+              <span class="day">D5</span><span class="day">D6</span><span class="day">D7</span>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-rail"><div class="step-num">5</div><div class="step-thread"></div></div>
+          <div>
+            <span class="cmd"><span class="sig">/growth-lab:</span>review</span>
+            <h3 data-ko="회고하고 다음을 견적한다" data-en="Review and scope what's next">회고하고 다음을 견적한다</h3>
+            <p data-ko="종료 후 퍼널 이탈·리텐션 회고 리포트를 내고, 다음 사이클(미국 타깃 + 수익모델) 견적을 제안한다." data-en="After the run, get a funnel-drop and retention retro report, plus a scoped next cycle (US targeting + monetization).">종료 후 퍼널 이탈·리텐션 회고 리포트를 내고, 다음 사이클(미국 타깃 + 수익모델) 견적을 제안한다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACKS -->
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow" data-ko="지원 트랙" data-en="SUPPORTED TRACKS">지원 트랙</div>
+      <h2 data-ko="당신 스택에 맞는 길로." data-en="A path that fits your stack.">당신 스택에 맞는 길로.</h2>
+      <div class="tracks">
+        <div class="track">
+          <span class="plat">Android</span>
+          <h3>Google Ads UAC</h3>
+          <p data-ko="Firebase와 연동한 UAC 캠페인." data-en="A UAC campaign wired to Firebase.">Firebase와 연동한 UAC 캠페인.</p>
+        </div>
+        <div class="track">
+          <span class="plat">iOS</span>
+          <h3 data-ko="Meta 광고" data-en="Meta Ads">Meta 광고</h3>
+          <p data-ko="Facebook SDK로 전환을 추적한다." data-en="Conversion tracking via the Facebook SDK.">Facebook SDK로 전환을 추적한다.</p>
+        </div>
+        <div class="track">
+          <span class="plat" data-ko="웹앱" data-en="Web app">웹앱</span>
+          <h3>Google Ads + GA4</h3>
+          <p data-ko="검색·PMax + GA4. 에이전트가 홈페이지를 직접 열어 분석한다." data-en="Search & PMax + GA4 — the agent opens your site and analyzes it.">검색·PMax + GA4. 에이전트가 홈페이지를 직접 열어 분석한다.</p>
+        </div>
+        <div class="track">
+          <span class="plat" data-ko="분석툴" data-en="Analytics">분석툴</span>
+          <h3>Mixpanel / Amplitude</h3>
+          <p data-ko="퍼널과 리텐션을 이 도구들로 측정한다." data-en="Measure funnels and retention with these tools.">퍼널과 리텐션을 이 도구들로 측정한다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIFFERENTIATORS -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow" data-ko="무엇이 다른가" data-en="WHAT'S DIFFERENT">무엇이 다른가</div>
+      <h2 data-ko="계획서를 뽑아주는 도구는 이미 많다." data-en="Plenty of tools spit out a plan. This one runs it.">계획서를 뽑아주는 도구는 이미 많다.</h2>
+      <div class="diff">
+        <div class="diff-item">
+          <div class="k">01 / END-TO-END</div>
+          <h3 data-ko="계획서로 끝나지 않는다" data-en="It doesn't stop at a plan">계획서로 끝나지 않는다</h3>
+          <p data-ko="7일 운영·분석·회고까지 처음부터 끝까지 동반한다." data-en="It stays for the whole 7 days — operate, analyze, retro.">7일 운영·분석·회고까지 처음부터 끝까지 동반한다.</p>
+        </div>
+        <div class="diff-item">
+          <div class="k">02 / BUDGET MATH</div>
+          <h3 data-ko="예산 타당성 계산기" data-en="A budget feasibility calculator">예산 타당성 계산기</h3>
+          <p data-ko="객단가(CPI·CPC) 기준으로 '얼마를 며칠 돌려야 통계적으로 의미 있는지'를 사전·실측으로 다시 계산한다." data-en="From your CPI/CPC, it computes how much and how long to run for a statistically meaningful read — before the run, and against live numbers.">객단가(CPI·CPC) 기준으로 '얼마를 며칠 돌려야 통계적으로 의미 있는지'를 사전·실측으로 다시 계산한다.</p>
+        </div>
+        <div class="diff-item">
+          <div class="k">03 / REAL CODE</div>
+          <h3 data-ko="코드를 직접 심는다" data-en="It writes the code into your repo">코드를 직접 심는다</h3>
+          <p data-ko="스니펫 복붙이 아니라, 에이전트가 당신 레포에 맞게 구현한다." data-en="Not copy-paste snippets — the agent implements it to fit your repo.">스니펫 복붙이 아니라, 에이전트가 당신 레포에 맞게 구현한다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY + PREREQ -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="split">
+        <div class="panel">
+          <div class="ph"><span data-ko="안전 원칙" data-en="SAFETY FIRST">안전 원칙</span></div>
+          <ul>
+            <li>
+              <span class="mk">→</span>
+              <div>
+                <strong data-ko="결제·게시 버튼은 대신 누르지 않는다" data-en="It never clicks pay or publish for you">결제·게시 버튼은 대신 누르지 않는다</strong>
+                <span data-ko="광고비는 언제나 본인이 직접 집행한다." data-en="You always spend your own ad budget, yourself.">광고비는 언제나 본인이 직접 집행한다.</span>
+              </div>
+            </li>
+            <li>
+              <span class="mk">→</span>
+              <div>
+                <strong data-ko="API 키는 환경변수로만" data-en="API keys live in env vars only">API 키는 환경변수로만</strong>
+                <span data-ko="키를 코드에 심지 않는다." data-en="Keys never get hardcoded.">키를 코드에 심지 않는다.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="ph"><span data-ko="준비물" data-en="WHAT YOU NEED">준비물</span></div>
+          <ul>
+            <li>
+              <span class="mk">01</span>
+              <div><span data-ko="출시된 영문 UI 앱, 또는 영문 웹서비스" data-en="A shipped app or web service with an English UI">출시된 영문 UI 앱, 또는 영문 웹서비스</span></div>
+            </li>
+            <li>
+              <span class="mk">02</span>
+              <div><span data-ko="Claude Code 구독" data-en="A Claude Code subscription">Claude Code 구독</span></div>
+            </li>
+            <li>
+              <span class="mk">03</span>
+              <div><span data-ko="일 예산 1만원" data-en="₩10,000 a day">일 예산 1만원</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL / FINAL -->
+  <section class="install" id="install">
+    <div class="wrap">
+      <div class="eyebrow" style="justify-content:center" data-ko="설치" data-en="INSTALL">설치</div>
+      <h2 data-ko="7만원으로, 첫 진짜 유저를 만나자." data-en="For ₩70,000, meet your first real users.">7만원으로, 첫 진짜 유저를 만나자.</h2>
+      <p class="sub" data-ko="GitHub 공개를 준비 중입니다." data-en="Getting ready to open-source on GitHub.">GitHub 공개를 준비 중입니다.</p>
+      <div class="badge"><span class="soon" data-ko="Coming soon" data-en="Coming soon">Coming soon</span><span>·</span><span>GitHub</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="fb"><span style="color:var(--growth)">/</span>growth-lab</div>
+      <p data-ko="초보 1인 개발자를 위한 저예산 실사용자 획득·activation 검증 동반 에이전트." data-en="A low-budget user-acquisition & activation companion agent for solo indie developers.">초보 1인 개발자를 위한 저예산 실사용자 획득·activation 검증 동반 에이전트.</p>
+    </div>
+    <div class="tag" data-ko="CLAUDE CODE 플러그인" data-en="A CLAUDE CODE PLUGIN">CLAUDE CODE 플러그인</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'gl-lang';
+  var btnKo = document.getElementById('btn-ko');
+  var btnEn = document.getElementById('btn-en');
+  var nodes = document.querySelectorAll('[data-ko]');
+  var titles = {
+    ko: 'growth-lab — 버려진 앱, 7만원, 진짜 유저',
+    en: 'growth-lab — A dead app. ₩70,000. Real users.'
+  };
+
+  function setLang(lang){
+    if(lang !== 'ko' && lang !== 'en') lang = 'ko';
+    document.documentElement.lang = lang;
+    for(var i=0;i<nodes.length;i++){
+      var t = nodes[i].getAttribute('data-' + lang);
+      if(t !== null) nodes[i].textContent = t;
+    }
+    document.title = titles[lang];
+    btnKo.classList.toggle('on', lang === 'ko');
+    btnEn.classList.toggle('on', lang === 'en');
+    btnKo.setAttribute('aria-pressed', lang === 'ko');
+    btnEn.setAttribute('aria-pressed', lang === 'en');
+    try{ localStorage.setItem(STORAGE_KEY, lang); }catch(e){}
+  }
+
+  var saved = 'ko';
+  try{ saved = localStorage.getItem(STORAGE_KEY) || 'ko'; }catch(e){}
+  setLang(saved);
+
+  btnKo.addEventListener('click', function(){ setLang('ko'); });
+  btnEn.addEventListener('click', function(){ setLang('en'); });
+})();
+</script>
+</body>
+</html>
