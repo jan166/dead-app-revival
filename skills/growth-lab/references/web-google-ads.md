@@ -9,8 +9,8 @@
 
 ```yaml
 checklist:
-  ga4_installed: false         # 1절 — GA4 속성 + gtag 설치 확인
-  ads_conversion_linked: false # 2·3절 — GA4 ↔ Google Ads 연결 + activation 전환 가져오기
+  ga4_installed: false         # 0절 — GA4 속성 + gtag 설치 확인 (사전 준비)
+  ads_conversion_linked: false # 1·2·3절 — GA4↔Ads 연결 + 키 이벤트 + 전환 가져오기 (3절 끝에서 true)
   campaign_created: false      # 5절 — 검색 캠페인 생성·게시
 ```
 
@@ -77,7 +77,7 @@ checklist:
 
 ---
 
-## 2. activation을 GA4 키 이벤트로 표시 (`ga4_installed` 확인 겸)
+## 2. activation을 GA4 키 이벤트로 표시
 
 목표는 **activation 이벤트**(`challenge.yaml`의 `activation.event`, 예: `signup_complete`)를
 GA4에서 **키 이벤트(Key event)**로 표시하는 것이다. 키 이벤트로 표시돼 있지 않으면 Google
