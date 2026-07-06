@@ -16,13 +16,26 @@ Claude Code 플러그인이다.
 
 ### 지원 범위
 
+챌린지 시작 시 **트랙을 선택**한다: **모바일 앱** 또는 **웹앱(홈페이지/웹서비스)**.
+
+| 축 | 모바일 앱 트랙 | 웹앱 트랙 |
+|---|---|---|
+| 광고 | Android: Google Ads UAC / iOS: Meta 광고 | Google Ads 검색·Performance Max |
+| 전환 추적 | Firebase / Facebook SDK | GA4 + gtag(Google Ads 전환 태그) |
+| 스택 | React Native, Flutter, Swift, Kotlin | Next.js/React 등 웹 스택 전반 |
+| 분석 툴 | Mixpanel, Amplitude (모바일 SDK) | Mixpanel, Amplitude (JS SDK) + GA4 |
+| 핵심 지표 | 설치·CPI·activation | 클릭·CPC·방문·CVR·activation |
+
+공통:
+
 | 축 | 지원 |
 |---|---|
-| 플랫폼 | Android (Google Ads UAC + Firebase), iOS (Meta 광고 + Facebook SDK) |
-| 앱 스택 | React Native, Flutter, iOS 네이티브(Swift), Android 네이티브(Kotlin) |
-| 분석 툴 | Mixpanel, Amplitude |
 | 데이터 입력 | 붙여넣기(텍스트/스크린샷/CSV) 기본 + Mixpanel API 선택 연동 (하이브리드) |
-| 언어 | 가이드·대화 한국어 / 광고 카피·스토어 문구 영어 |
+| 언어 | 가이드·대화 한국어 / 광고 카피·스토어/랜딩 문구 영어 |
+
+웹앱 트랙 차별점: 에이전트가 **라이브 홈페이지를 직접 열어 분석**(WebFetch/Playwright)해
+페이지 구조·CTA·가입 흐름을 파악하고, activation 이벤트 정의와 이벤트 삽입 지점을
+코드 레벨로 제안한다.
 
 ### 정책 가드
 
@@ -36,15 +49,19 @@ Claude Code 플러그인이다.
 사용자는 **자기 앱 레포에서** 플러그인을 실행한다.
 
 ```
-/growth-lab:start      인터뷰(앱 설명·플랫폼·스택·분석툴·예산·기간)
+/growth-lab:start      트랙 선택(모바일 앱 / 웹앱)
+                       → 인터뷰(제품 설명·플랫폼/사이트·스택·분석툴·예산·기간)
+                       → [웹앱] 라이브 홈페이지 열어 구조·CTA·가입 흐름 분석
                        → activation 이벤트 정의(+이유, 1인 1회 집계 설계)
                        → 예산 타당성 계산 (사전 추정)
                        → 상세 계획서 + 영문 광고 소재 생성
                        → .growth/ 상태 파일 생성
-/growth-lab:implement  앱 레포 스택 감지 → SDK 설치·이벤트 로깅 코드 직접 구현
+/growth-lab:implement  레포 스택 감지 → SDK 설치·이벤트 로깅 코드 직접 구현
+                       ([웹앱] gtag/GA4 + Mixpanel·Amplitude JS, 이벤트 삽입)
 /growth-lab:console    콘솔 세팅을 화면 단위 체크리스트로 안내
-                       (Firebase↔Google Ads 연동·전환 가져오기 / Meta·FB SDK 설정,
-                        Mixpanel/Amplitude 퍼널·리텐션 차트 만들기)
+                       (모바일: Firebase↔Google Ads 연동·전환 가져오기 / Meta·FB SDK,
+                        웹: GA4↔Google Ads 전환 연결, 검색/PMax 캠페인 세팅,
+                        공통: Mixpanel/Amplitude 퍼널·리텐션 차트 만들기)
                        완료 항목은 상태 파일 체크리스트에 반영
 /growth-lab:daily      D1~D7 매일: 지표 수집(붙여넣기 또는 Mixpanel API)
                        → campaign-analyst 분석 → D4 분기 판단 → 다음 액션
@@ -76,7 +93,9 @@ growth-lab/
 │           ├── budget-math.md       # 지역별 CPI 벤치마크, 표본 크기·예산 타당성 계산 로직
 │           ├── android-google-ads.md# UAC 캠페인 생성, Firebase↔Ads 연동, 전환 가져오기
 │           ├── ios-meta.md          # Meta 광고 관리자 + Facebook SDK App Events 경로
+│           ├── web-google-ads.md    # [웹] 검색/PMax 캠페인, GA4↔Ads 전환 연결, 랜딩 분석 체크포인트
 │           ├── sdk-recipes.md       # 스택별(RN/Flutter/Swift/Kotlin) SDK 설치·로깅 코드
+│           ├── web-sdk-recipes.md   # [웹] gtag/GA4 + Mixpanel·Amplitude JS 설치·이벤트 코드
 │           ├── analytics-dashboards.md # Mixpanel/Amplitude 퍼널·리텐션 차트 (화면 단위)
 │           ├── ad-creatives.md      # 광고 소재 가이드 + 영문 카피 예시 패턴
 │           ├── daily-ops.md         # D1~D7 운영 플레이북, D4 분기 룰, 미달 대응 시나리오
@@ -119,10 +138,11 @@ growth-lab/
 ### challenge.yaml 스키마 (핵심 필드)
 
 ```yaml
-app: { name, description, store_url }
-platform: android | ios            # google-ads 경로 vs meta 경로 결정
-stack: react-native | flutter | swift | kotlin
-analytics: mixpanel | amplitude
+track: app | web                   # 트랙: 모바일 앱 vs 웹앱
+app: { name, description, store_url }   # [web] store_url 대신 site_url
+platform: android | ios            # [app 전용] google-ads 경로 vs meta 경로 결정
+stack: react-native | flutter | swift | kotlin | nextjs | react | ...  # 웹은 자유 기술
+analytics: mixpanel | amplitude    # [web] + ga4 병행 (전환 추적용 기본 포함)
 activation:
   event: <이벤트명>                 # 예: workout_unlock_first
   rationale: "..."                 # 왜 이 이벤트인지
@@ -155,12 +175,14 @@ api: { mixpanel_configured: false } # 시크릿 자체는 저장하지 않음 (�
 
 1. **입력 수집** — 사용자가 Google Ads·Firebase·Mixpanel 화면의 숫자/스크린샷을
    붙여넣거나, Mixpanel API가 설정돼 있으면 에이전트가 이벤트 수를 직접 조회
-2. **정규화** — campaign-analyst가 파싱해 표준 지표 셋으로 변환:
-   지출, 설치 수, CPI, activation 수, activation rate
+2. **정규화** — campaign-analyst가 파싱해 트랙별 표준 지표 셋으로 변환:
+   - [app] 지출, 설치 수, CPI, activation 수, activation rate
+   - [web] 지출, 클릭, CPC, 방문(세션), 가입/activation 수, CVR
 3. **판단** — `challenge.yaml`의 룰과 비교:
-   - **D4 분기**: 직전 3일 activation 일평균 ≥ 10건이면 입찰 전략을
-     "설치 수 최대화 → 인앱 액션 최적화"로 전환 가이드.
-     미만이면 대응 시나리오 판단(소재 교체 / 타깃 확대 / activation 정의 재검토)
+   - **D4 분기**: 직전 3일 activation 일평균 ≥ 10건이면 입찰 전략 전환 가이드
+     ([app] "설치 수 최대화 → 인앱 액션 최적화" / [web] "클릭 최대화 → 전환수
+     최대화·tCPA"). 미만이면 대응 시나리오 판단(소재·키워드 교체 / 타깃 확대 /
+     activation 정의 재검토)
    - **이상 신호 우선 경고**: 지출 급증, 설치 0, 전환 미집계
    - **예산 재보정**: 실측 CPI로 assumptions 갱신 + 페이스 재계산
      (아래 "예산 타당성 계산기" 참조)
@@ -168,8 +190,9 @@ api: { mixpanel_configured: false } # 시크릿 자체는 저장하지 않음 (�
 
 ### 예산 타당성 계산기 (3개 지점)
 
-`budget-math.md`에 지역별 CPI 벤치마크(전 세계 저CPI 국가 $0.1~0.5, 미국 $1.5~4 등)와
-계산 로직을 담는다.
+`budget-math.md`에 트랙별 벤치마크와 계산 로직을 담는다:
+- [app] 지역별 CPI (전 세계 저CPI 국가 $0.1~0.5, 미국 $1.5~4 등)
+- [web] 지역별 CPC (저CPC 국가 $0.05~0.3, 미국 $1~3+ 등) + 방문→activation CVR 가정
 
 1. **`/start` 사전 추정** — 예산·CPI 가정으로 설치 수·activation 수 범위를 계산하고,
    **이 예산으로 검증 가능한 것 vs 불가능한 것**을 정직하게 명시한다.
@@ -204,8 +227,9 @@ api: { mixpanel_configured: false } # 시크릿 자체는 저장하지 않음 (�
 ## 7. 검증 계획
 
 1. **시나리오 드라이런** — 템플릿의 예시 앱 3종(푸시업 스크린락 RN+Mixpanel /
-   AI 저널 Flutter+Amplitude / 냉장고 레시피 Swift+Mixpanel)으로 각 커맨드를
-   끝까지 실행: 인터뷰 → 계획서 → 상태 파일 생성이 도는지 확인.
+   AI 저널 Flutter+Amplitude / 냉장고 레시피 Swift+Mixpanel) + 웹앱 1종
+   (Next.js SaaS 랜딩+Mixpanel)으로 각 커맨드를 끝까지 실행:
+   인터뷰 → (웹은 홈페이지 분석 포함) → 계획서 → 상태 파일 생성이 도는지 확인.
 2. **판단 픽스처** — `/daily`에 샘플 지표 3케이스(정상 / D4 기준 미달 / 이상 신호)를
    붙여넣고 판단이 daily-ops.md의 룰과 일치하는지 확인.
 3. **트리거 평가** — skill-creator 평가 도구로 자연어 트리거 정확도 확인.
